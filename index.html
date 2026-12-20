@@ -188,7 +188,7 @@ function say(el, text, kind) { el.textContent = text; el.className = 'msg' + (ki
 $('form').onsubmit = async e => {
   e.preventDefault();
   const d = { date: $('date').value, club: $('club').value, gisu: $('gisu').value, company: $('company').value, name: $('name').value.trim() };
-  d.reason = reason === '기타' ? ($('etc').value.trim() ? '기타: ' + $('etc').value.trim() : '') : reason;
+  d.reason = reason === '기타' ? $('etc').value.trim() : reason;
   const miss = [['club', '동아리'], ['date', '날짜'], ['gisu', '기수'], ['company', '중대'], ['name', '이름'], ['reason', '열외 사유']].filter(([k]) => !d[k]).map(([, n]) => n);
   if (miss.length) return say($('msg'), miss.join(', ') + '을(를) 입력하세요.', 'bad');
   $('send').disabled = true; say($('msg'), '보내는 중…');
