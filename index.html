@@ -46,10 +46,8 @@ select:focus,input:focus{outline:2px solid var(--acc);outline-offset:-1px;border
 .club h3{margin:0;padding:14px 16px;font-size:16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
 .club h3 .n{background:var(--navy);color:#fff;border-radius:999px;font-size:13px;padding:1px 9px}
 .club h3 .sp{flex:1}
-table{width:100%;border-collapse:collapse;font-size:15px}
-td{padding:10px 16px;border-bottom:1px solid #f0f2f6;white-space:nowrap}
-tr:last-child td{border-bottom:0}
-td.r{color:var(--mute);white-space:normal}
+.lines{padding:10px 16px;font-size:15px;line-height:1.9;user-select:text;-webkit-user-select:text}
+.club h3 button,.club h3 .n{user-select:none;-webkit-user-select:none}
 .empty{color:var(--mute);text-align:center;padding:28px 12px}
 .none{padding:12px 16px;color:var(--mute);font-size:14px}
 .tools{display:flex;gap:8px;margin-bottom:14px}
@@ -224,13 +222,14 @@ $('qdate').value = today();
 $('code').value = store.get('code', '');
 let rows = [];
 
+function line(r) { return r.gisu + ' ' + r.company + ' ' + r.name + ' ' + r.reason; }
 function text(items, clubs) {
   let t = '[' + dlabel($('qdate').value) + ' 동아리 열외 현황]';
   for (const c of clubs) {
     const g = items.filter(r => r.club === c);
     t += '\n\n■ ' + c + ' (' + g.length + '명)';
-    if (!g.length) t += '\n- 열외 없음';
-    for (const r of g) t += '\n- ' + r.gisu + ' ' + r.company + ' ' + r.name + ' / ' + r.reason;
+    if (!g.length) t += '\n열외 없음';
+    for (const r of g) t += '\n' + line(r);
   }
   return t;
 }
@@ -253,7 +252,7 @@ function render() {
     const g = items.filter(r => r.club === c);
     return '<div class="club"><h3>' + esc(c) + ' <span class="n">' + g.length + '</span><span class="sp"></span>' +
       (g.length ? '<button class="btn sub sm" type="button" data-i="' + i + '">복사</button>' : '') + '</h3>' +
-      (g.length ? '<table>' + g.map(r => '<tr><td>' + esc(r.gisu) + '</td><td>' + esc(r.company) + '</td><td><b>' + esc(r.name) + '</b></td><td class="r">' + esc(r.reason) + '</td></tr>').join('') + '</table>'
+      (g.length ? '<div class="lines">' + g.map(r => '<div>' + esc(line(r)) + '</div>').join('') + '</div>'
                 : '<div class="none">열외 없음</div>') + '</div>';
   }).join('');
   $('list').onclick = e => { const b = e.target.closest('[data-i]'); if (b) copy(text(items, [all[+b.dataset.i]]), b); };
